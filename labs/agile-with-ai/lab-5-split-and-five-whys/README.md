@@ -6,7 +6,7 @@ You need Rust (stable), git and an AI assistant. Run every command from this fol
 Your work goes in `starter/plan/`.
 
 ```sh
-git clone --branch labs-agile-with-ai-2026-11-27 --depth 1 https://github.com/paiml/agile-with-ai
+git clone --branch labs-agile-with-ai-2026-11-27-r2 --depth 1 https://github.com/paiml/agile-with-ai
 cd agile-with-ai/labs/agile-with-ai/lab-5-split-and-five-whys
 ```
 
@@ -24,7 +24,8 @@ cargo run -q -p lab-check -- split backlog.csv starter/plan/tasks.csv
 ```
 
 The check wants at least two tasks for every ticket, each 1 to 4 hours, with its
-own name and a sentence saying how you know it is done.
+own name and a sentence saying how you know it is done. It does not compare the
+task hours with the ticket's effort, so check that yourself.
 
 ## Step 2: run a five whys on one failure
 
@@ -34,8 +35,9 @@ Reproduce the failure. A team planned a week and one command now fails:
 cargo run -q -p lab-check -- week incident/week.csv
 ```
 
-It exits with code 1 and prints the text in `incident/EXPECTED.txt`. The week
-holds ten four-hour blocks: two a day for five days.
+It exits with code 1 and prints the text in `incident/EXPECTED.txt`. A week has
+ten four-hour blocks, two a day for five days. The check counts tasks: each task
+takes a whole block, even when it is shorter than four hours.
 
 With your assistant, ask why it happened, then ask why about each answer until
 you have at least five. Check each answer against a file in `incident/`. Write the

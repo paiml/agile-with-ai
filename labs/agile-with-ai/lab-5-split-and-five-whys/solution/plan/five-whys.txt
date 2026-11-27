@@ -3,7 +3,7 @@ Why: Eleven tasks were planned and a week holds ten four-hour blocks.
 Evidence: incident/EXPECTED.txt
 Why: A task was added on Wednesday and none was removed.
 Evidence: incident/changes.log
-Why: The way to add a task is to append a line, with no limit mentioned.
+Why: The agreement limits the Monday plan to ten tasks, but its step for adding a task during the week states no limit.
 Evidence: incident/AGREEMENT.md
 Why: The week check is a Friday demo step, so nothing ran when the plan changed.
 Evidence: incident/AGREEMENT.md
