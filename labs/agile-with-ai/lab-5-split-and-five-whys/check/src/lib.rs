@@ -194,60 +194,92 @@ fn evidence_exists(root: &Path, name: &str) -> bool {
     path.components().all(|c| matches!(c, Component::Normal(_))) && root.join(path).is_file()
 }
 
-/// A chain needs a problem, five or more distinct whys, each followed by an
-/// evidence file that exists under `root`, and an action.
-pub fn check_whys(text: &str, root: &Path) -> Result<(), Vec<String>> {
-    let mut problems = Vec::new();
-    let (mut has_problem, mut has_action) = (false, false);
-    let mut whys = BTreeSet::new();
-    let mut count = 0usize;
-    // The line of a why that still waits for its evidence.
-    let mut waiting: Option<usize> = None;
-    for (line, raw) in data_lines(text) {
+/// What a five whys file has shown so far.
+#[derive(Default)]
+struct Chain {
+    problems: Vec<String>,
+    whys: BTreeSet<String>,
+    count: usize,
+    has_problem: bool,
+    has_action: bool,
+    /// The line of a why that still waits for its evidence.
+    waiting: Option<usize>,
+}
+
+impl Chain {
+    /// Reports a why that nothing followed with evidence.
+    fn close_why(&mut self) {
+        if let Some(w) = self.waiting.take() {
+            self.problems
+                .push(format!("line {w}: this why has no Evidence line after it"));
+        }
+    }
+
+    fn why(&mut self, line: usize, text: &str) {
+        self.count += 1;
+        self.waiting = Some(line);
+        if !self.whys.insert(text.to_lowercase()) && !unfilled(text) {
+            self.problems
+                .push(format!("line {line}: this why repeats an earlier one"));
+        }
+    }
+
+    fn evidence(&mut self, line: usize, name: &str, root: &Path) {
+        if self.waiting.take().is_none() {
+            self.problems
+                .push(format!("line {line}: Evidence must follow a Why"));
+        }
+        if !unfilled(name) && !evidence_exists(root, name) {
+            self.problems
+                .push(format!("line {line}: no file '{name}' in the lab folder"));
+        }
+    }
+
+    fn read(&mut self, line: usize, raw: &str, root: &Path) {
         let (key, rest) = raw.split_once(':').unwrap_or((raw, ""));
         let rest = rest.trim();
         if key != "Evidence" {
-            if let Some(w) = waiting.take() {
-                problems.push(format!("line {w}: this why has no Evidence line after it"));
-            }
+            self.close_why();
         }
         if unfilled(rest) {
-            problems.push(format!("line {line}: fill this line in"));
+            self.problems
+                .push(format!("line {line}: fill this line in"));
         }
         match key {
-            "Problem" => has_problem = true,
-            "Action" => has_action = true,
-            "Why" => {
-                count += 1;
-                waiting = Some(line);
-                if !whys.insert(rest.to_lowercase()) {
-                    problems.push(format!("line {line}: this why repeats an earlier one"));
-                }
-            }
-            "Evidence" => {
-                if waiting.take().is_none() {
-                    problems.push(format!("line {line}: Evidence must follow a Why"));
-                }
-                if !evidence_exists(root, rest) {
-                    problems.push(format!("line {line}: no file '{rest}' in the lab folder"));
-                }
-            }
-            _ => problems.push(format!("line {line}: unknown line '{key}'")),
+            "Problem" => self.has_problem = true,
+            "Action" => self.has_action = true,
+            "Why" => self.why(line, rest),
+            "Evidence" => self.evidence(line, rest, root),
+            _ => self
+                .problems
+                .push(format!("line {line}: unknown line '{key}'")),
         }
     }
-    if let Some(w) = waiting {
-        problems.push(format!("line {w}: this why has no Evidence line after it"));
+
+    fn finish(mut self) -> Vec<String> {
+        self.close_why();
+        if !self.has_problem {
+            self.problems.push("no Problem line".to_string());
+        }
+        if self.count < MIN_WHYS {
+            self.problems
+                .push(format!("{} whys, ask at least {MIN_WHYS}", self.count));
+        }
+        if !self.has_action {
+            self.problems.push("no Action line".to_string());
+        }
+        self.problems
     }
-    if !has_problem {
-        problems.push("no Problem line".to_string());
+}
+
+/// A chain needs a problem, five or more distinct whys, each followed by an
+/// evidence file that exists under `root`, and an action.
+pub fn check_whys(text: &str, root: &Path) -> Result<(), Vec<String>> {
+    let mut chain = Chain::default();
+    for (line, raw) in data_lines(text) {
+        chain.read(line, raw, root);
     }
-    if count < MIN_WHYS {
-        problems.push(format!("{count} whys, ask at least {MIN_WHYS}"));
-    }
-    if !has_action {
-        problems.push("no Action line".to_string());
-    }
-    verdict(problems)
+    verdict(chain.finish())
 }
 
 /// A demo note has all four sections, each with text, and no TODO left.

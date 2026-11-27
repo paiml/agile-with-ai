@@ -5,5 +5,5 @@ edition = "2021"
 license = "MIT"
 publish = false
 
-[dependencies]
+[dev-dependencies]
 lab-check = { path = "../check" }

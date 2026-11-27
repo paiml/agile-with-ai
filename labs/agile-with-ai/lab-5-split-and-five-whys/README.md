@@ -5,6 +5,11 @@ Practice lab for module 5 of the course Agile With AI. It is not graded.
 You need Rust (stable), git and an AI assistant. Run every command from this folder.
 Your work goes in `starter/plan/`.
 
+```sh
+git clone --branch labs-agile-with-ai-2026-11-27 --depth 1 https://github.com/paiml/agile-with-ai
+cd agile-with-ai/labs/agile-with-ai/lab-5-split-and-five-whys
+```
+
 ## Step 1: take the backlog of ten tickets and split it
 
 `backlog.csv` holds ten tickets and `tickets.md` says what each one asks for.
