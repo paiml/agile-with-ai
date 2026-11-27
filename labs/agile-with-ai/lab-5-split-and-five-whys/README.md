@@ -6,7 +6,7 @@ You need Rust (stable), git and an AI assistant. Run every command from this fol
 Your work goes in `starter/plan/`.
 
 ```sh
-git clone --branch labs-agile-with-ai-2026-11-27-r2 --depth 1 https://github.com/paiml/agile-with-ai
+git clone --branch labs-agile-with-ai-2026-11-27-r3 --depth 1 https://github.com/paiml/agile-with-ai
 cd agile-with-ai/labs/agile-with-ai/lab-5-split-and-five-whys
 ```
 
