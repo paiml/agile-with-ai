@@ -2,7 +2,7 @@
 
 ## Planned
 
-Ten tasks from the split backlog, starting with CAPACITY-ON-CHANGE.
+Ten tasks from the split backlog: CAPACITY-ON-CHANGE (run-on-change, update-agreement), DEMO-DRAFT (read-tasks, write-note), SHEET-IMPORT (map-columns, refuse-bad-rows, write-backlog), EVIDENCE-NOT-EMPTY (refuse-empty, document) and BUG-REPORT-TEMPLATE (template).
 
 ## Finished
 

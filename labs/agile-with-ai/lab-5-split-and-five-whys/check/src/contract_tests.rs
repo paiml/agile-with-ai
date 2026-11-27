@@ -261,3 +261,49 @@ fn falsify_unwritable_report_is_an_error() {
     assert!(cli::run(&["week", &w], &mut Broken(3)).is_err());
     assert!(Broken(0).flush().is_ok());
 }
+
+#[test]
+fn falsify_round_two_defects() {
+    // Defect 2: done_when must be a sentence, not one word.
+    let mut tasks = solved();
+    tasks[0].done_when = "done".to_string();
+    refused(
+        check_split(&tickets(), &tasks),
+        "say how you know it is done",
+    );
+    // Defect 3: evidence must sit under incident/, not anywhere in the lab folder.
+    let root = lab();
+    let inside = check_whys("Why: a\nEvidence: incident/week.csv\n", &root);
+    assert!(!inside.is_err_and(|e| e.iter().any(|p| p.contains("under incident/"))));
+    for name in [
+        "backlog.csv",
+        "solution/plan/five-whys.txt",
+        "incident/../backlog.csv",
+    ] {
+        refused(
+            check_whys(&format!("Why: a\nEvidence: {name}\n"), &root),
+            "under incident/",
+        );
+    }
+    // Defect 4: value and risk are scores from 0 to 10.
+    let mut scores = tickets();
+    scores[0].value = 11;
+    refused(check_backlog(&scores), "value 11 is not 0-10");
+    let mut risks = tickets();
+    risks[0].risk = 11;
+    refused(check_backlog(&risks), "risk 11 is not 0-10");
+}
+
+#[test]
+fn falsify_demo_note_names_the_ten_tasks() {
+    let note = file("solution/plan/demo-note.md");
+    for name in [
+        "run-on-change",
+        "read-tasks",
+        "template",
+        "refuse-empty",
+        "write-backlog",
+    ] {
+        assert!(note.contains(name), "{name} not named in the note");
+    }
+}

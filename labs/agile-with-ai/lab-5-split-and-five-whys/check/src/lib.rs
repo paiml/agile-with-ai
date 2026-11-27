@@ -15,6 +15,8 @@ use std::path::{Component, Path};
 
 /// The longest a task may be, in hours.
 pub const MAX_TASK_HOURS: u32 = 4;
+/// The highest value or risk score a ticket may carry.
+pub const MAX_SCORE: u32 = 10;
 /// Four-hour blocks in a week: two a day for five days.
 pub const WEEK_BLOCKS: usize = 10;
 /// Tickets in the lab backlog.
@@ -132,8 +134,18 @@ pub fn check_backlog(tickets: &[Ticket]) -> Result<(), Vec<String>> {
         if t.effort <= MAX_TASK_HOURS {
             problems.push(format!("{}: {} hours, nothing to split", t.id, t.effort));
         }
+        for (name, score) in [("value", t.value), ("risk", t.risk)] {
+            if score > MAX_SCORE {
+                problems.push(format!("{}: {name} {score} is not 0-10", t.id));
+            }
+        }
     }
     verdict(problems)
+}
+
+/// A done_when is a sentence: at least three words.
+fn is_sentence(s: &str) -> bool {
+    s.split_whitespace().count() >= 3
 }
 
 /// Every ticket is split into at least two defined tasks of one to four hours.
@@ -154,7 +166,7 @@ pub fn check_split(tickets: &[Ticket], tasks: &[Task]) -> Result<(), Vec<String>
                 t.hours
             ));
         }
-        if unfilled(&t.done_when) {
+        if unfilled(&t.done_when) || !is_sentence(&t.done_when) {
             problems.push(format!("{name}: say how you know it is done"));
         }
     }
@@ -191,7 +203,9 @@ pub fn check_week(tasks: &[Task]) -> Result<(), Vec<String>> {
 /// True when `name` is a file below `root`, named by a plain relative path.
 fn evidence_exists(root: &Path, name: &str) -> bool {
     let path = Path::new(name);
-    path.components().all(|c| matches!(c, Component::Normal(_))) && root.join(path).is_file()
+    path.starts_with("incident")
+        && path.components().all(|c| matches!(c, Component::Normal(_)))
+        && root.join(path).is_file()
 }
 
 /// What a five whys file has shown so far.
@@ -231,7 +245,7 @@ impl Chain {
         }
         if !unfilled(name) && !evidence_exists(root, name) {
             self.problems
-                .push(format!("line {line}: no file '{name}' in the lab folder"));
+                .push(format!("line {line}: no file '{name}' under incident/"));
         }
     }
 
