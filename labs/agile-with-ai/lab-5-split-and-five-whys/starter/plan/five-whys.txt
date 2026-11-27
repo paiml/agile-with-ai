@@ -1,0 +1,13 @@
+# Each Why is followed by an Evidence line naming a file in the lab folder.
+Problem: TODO
+Why: TODO
+Evidence: TODO
+Why: TODO
+Evidence: TODO
+Why: TODO
+Evidence: TODO
+Why: TODO
+Evidence: TODO
+Why: TODO
+Evidence: TODO
+Action: TODO

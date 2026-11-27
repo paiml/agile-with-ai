@@ -1,0 +1,25 @@
+# ticket,task,hours,done_when
+DEMO-DRAFT,read-tasks,4,a task file loads and a bad line is refused
+DEMO-DRAFT,write-note,4,a note with the four headings is written
+SHEET-IMPORT,map-columns,4,named columns map to id, value, effort and risk
+SHEET-IMPORT,refuse-bad-rows,4,a row with a missing score is refused with its line number
+SHEET-IMPORT,write-backlog,4,the written file passes the backlog check
+CAPACITY-ON-CHANGE,run-on-change,4,an eleventh task is refused when it is added
+CAPACITY-ON-CHANGE,update-agreement,2,the agreement says when the check runs and who owns it
+EVIDENCE-NOT-EMPTY,refuse-empty,3,an empty evidence file is refused by a test
+EVIDENCE-NOT-EMPTY,document,2,the rule is in the README
+BUG-REPORT-TEMPLATE,template,3,the template asks for command, output and a small file
+BUG-REPORT-TEMPLATE,example,2,one filled example reproduces from a fresh clone
+DEMO-VIDEO,script,4,a script names the command that fails and the fix
+DEMO-VIDEO,record-and-review,4,a teammate repeats the steps from the video
+BUILD-SERVER,fmt-and-lint,4,a badly formatted change is blocked
+BUILD-SERVER,tests,4,a failing test blocks a change
+BUILD-SERVER,required-check,2,a change cannot merge while the build is failing
+SPLIT-PROMPT,first-prompt,4,the prompt runs on three tickets and outputs are saved
+SPLIT-PROMPT,review-outputs,4,each correction is recorded with its reason
+SPLIT-PROMPT,revise,4,the revised prompt is rerun on the same three tickets
+NOTES-SUMMARY-CHECK,summarize,3,one week of notes has a saved summary
+NOTES-SUMMARY-CHECK,trace-claims,4,each sentence points at a line in the notes
+NOTES-SUMMARY-CHECK,fix-and-share,3,unsupported sentences are removed and the summary is shared
+OLD-TASK-REPORT,store-dates,3,each task records the day it was added
+OLD-TASK-REPORT,report,4,tasks unfinished after seven days are listed

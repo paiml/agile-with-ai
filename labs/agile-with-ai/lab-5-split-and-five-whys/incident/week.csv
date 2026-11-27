@@ -1,0 +1,12 @@
+# ticket,task,hours,done_when
+CAPACITY-ON-CHANGE,write-check,4,the week check runs from one command
+CAPACITY-ON-CHANGE,hook-it-up,2,the check runs before the demo
+DEMO-DRAFT,read-tasks,4,a task file loads
+DEMO-DRAFT,write-note,4,a note with four headings is written
+BUILD-SERVER,fmt-and-lint,4,a badly formatted change is blocked
+BUILD-SERVER,tests,4,a failing test blocks a change
+EVIDENCE-NOT-EMPTY,refuse-empty,4,an empty evidence file is refused
+EVIDENCE-NOT-EMPTY,document,1,the rule is in the README
+BUG-REPORT-TEMPLATE,template,3,the template asks for command and output
+BUG-REPORT-TEMPLATE,example,2,one filled example is committed
+OLD-TASK-REPORT,first-cut,4,tasks older than a week are listed

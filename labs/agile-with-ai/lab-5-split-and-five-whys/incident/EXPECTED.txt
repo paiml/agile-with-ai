@@ -1,0 +1,3 @@
+week check FAILED
+  11 tasks planned, a week holds 10 four-hour blocks (2 a day, 5 days)
+  does not fit: OLD-TASK-REPORT / first-cut

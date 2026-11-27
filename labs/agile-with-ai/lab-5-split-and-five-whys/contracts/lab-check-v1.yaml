@@ -1,0 +1,117 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-11-27'
+  author: Pragmatic AI Labs
+  description: A lab answer is accepted only when every ticket is split into tasks of four hours or less, the five whys chain cites existing evidence and ends in an action, and the demo note is complete
+  references:
+  - Ohno (1988) Toyota Production System, Productivity Press
+  - Derby and Larsen (2006) Agile Retrospectives, Pragmatic Bookshelf
+equations:
+  backlog_start_state:
+    formula: ok(B) <=> |B| = 10 AND distinct(id(B)) AND forall t in B, effort(t) > 4
+    domain: B the tickets read from backlog.csv
+    codomain: Ok(()) or the list of every problem
+    preconditions:
+    - one effort point is one hour in this lab
+    postconditions:
+    - every problem names its ticket or the count
+    invariants:
+    - comment and blank lines never change the result
+  split_rule:
+    formula: ok(B, T) <=> (forall t in T, known(t) AND named_once(t) AND 1 <= hours(t) <= 4 AND filled(done_when(t))) AND forall k in B, |tasks_of(k, T)| >= 2
+    domain: B a backlog, T the task lines
+    codomain: Ok(()) or the list of every problem
+    preconditions:
+    - B is the lab backlog
+    postconditions:
+    - an empty task file is refused
+    invariants:
+    - the order of task lines never changes whether the plan is accepted
+  week_capacity:
+    formula: ok(T) <=> |T| <= 10 AND forall t in T, hours(t) <= 4
+    domain: T the tasks planned for one week
+    codomain: Ok(()) or the capacity problem followed by each task that does not fit
+    preconditions:
+    - a week is five days of two four-hour blocks
+    postconditions:
+    - the incident week is refused
+    invariants:
+    - tasks that do not fit are named in file order
+  chain_with_evidence:
+    formula: ok(c) <=> problem(c) AND |distinct(whys(c))| >= 5 AND forall w, next(w) = Evidence AND is_file(root, evidence(w)) AND action(c)
+    domain: c the lines of a five whys file, root the lab folder
+    codomain: Ok(()) or the list of every problem
+    preconditions:
+    - evidence is a plain relative path
+    postconditions:
+    - a TODO left in any line is refused
+    invariants:
+    - whys are compared ignoring case and surrounding whitespace
+  note_complete:
+    formula: ok(n) <=> forall h in sections, present(h, n) AND text_below(h, n) AND NOT contains(n, "TODO")
+    domain: n a Markdown demo note
+    codomain: Ok(()) or the list of every problem
+    preconditions:
+    - there are four required headings
+    postconditions:
+    - the unfilled template is refused
+    invariants:
+    - the check never judges the quality of the text
+proof_obligations:
+- type: bound
+  property: No accepted task is longer than four hours
+  formal: 'forall B, T: check_split(B, T) = Ok => forall t in T, hours(t) <= 4'
+  applies_to: all
+- type: bound
+  property: No accepted chain has fewer than five whys
+  formal: 'forall c: |whys(c)| < 5 => check_whys(c) is Err'
+  applies_to: all
+- type: invariant
+  property: An unfilled starter is never accepted
+  formal: 'forall f in starter: check(f) is Err'
+  applies_to: all
+falsification_tests:
+- id: FALSIFY-LAB-001
+  rule: The start state is ten large tickets
+  prediction: nine tickets, a four-hour ticket and a repeated id are each refused
+  test: cargo test -p lab-check falsify_backlog_is_ten_tickets_each_above_four_hours
+  if_fails: The split step could have nothing to split
+- id: FALSIFY-LAB-002
+  rule: A bad split is refused
+  prediction: a missing, long, unnamed or undefined task is refused
+  test: cargo test -p lab-check falsify_split_rules
+  if_fails: The learner could pass without splitting
+- id: FALSIFY-LAB-003
+  rule: A full week refuses an eleventh task
+  prediction: the incident week is refused and its first ten tasks are accepted
+  test: cargo test -p lab-check falsify_week_over_capacity_is_refused
+  if_fails: The failure the learner studies could not be reproduced
+- id: FALSIFY-LAB-004
+  rule: A why needs evidence
+  prediction: a shallow, repeated, unsupported or action-less chain is refused
+  test: cargo test -p lab-check falsify_whys_rules
+  if_fails: The chain could be made up
+- id: FALSIFY-LAB-005
+  rule: A demo note is complete
+  prediction: a missing or empty section and the unfilled template are refused
+  test: cargo test -p lab-check falsify_note_rules
+  if_fails: An empty note could pass
+- id: FALSIFY-LAB-006
+  rule: The captured failure output is real
+  prediction: running the week check on the incident file exits 1 and prints incident/EXPECTED.txt
+  test: cargo test -p lab-check falsify_incident_output_matches_the_capture
+  if_fails: The lab text would quote output the tool does not print
+qa_gate:
+  id: F-LAB-001
+  name: Lab check contract
+  description: Lab answers are accepted only when complete and evidenced
+  checks:
+  - FALSIFY-LAB-001
+  - FALSIFY-LAB-002
+  - FALSIFY-LAB-003
+  - FALSIFY-LAB-004
+  - FALSIFY-LAB-005
+  - FALSIFY-LAB-006
+  pass_criteria: All 6 falsification tests pass
+  falsification: An unsplit, unevidenced or empty answer is accepted

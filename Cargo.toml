@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["labs/agile-with-ai/lab-5-split-and-five-whys/check"]
+exclude = [
+    "labs/agile-with-ai/lab-5-split-and-five-whys/starter",
+    "labs/agile-with-ai/lab-5-split-and-five-whys/solution",
+]

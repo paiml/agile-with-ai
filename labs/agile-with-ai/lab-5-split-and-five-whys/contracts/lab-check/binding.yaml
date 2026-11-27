@@ -1,0 +1,33 @@
+version: 1.0.0
+target_crate: lab_check
+bindings:
+- contract: lab-check-v1.yaml
+  equation: backlog_start_state
+  function: check_backlog
+  module_path: lab_check::check_backlog
+  signature: 'pub fn check_backlog(tickets: &[Ticket]) -> Result<(), Vec<String>>'
+  status: implemented
+- contract: lab-check-v1.yaml
+  equation: split_rule
+  function: check_split
+  module_path: lab_check::check_split
+  signature: 'pub fn check_split(tickets: &[Ticket], tasks: &[Task]) -> Result<(), Vec<String>>'
+  status: implemented
+- contract: lab-check-v1.yaml
+  equation: week_capacity
+  function: check_week
+  module_path: lab_check::check_week
+  signature: 'pub fn check_week(tasks: &[Task]) -> Result<(), Vec<String>>'
+  status: implemented
+- contract: lab-check-v1.yaml
+  equation: chain_with_evidence
+  function: check_whys
+  module_path: lab_check::check_whys
+  signature: 'pub fn check_whys(text: &str, root: &Path) -> Result<(), Vec<String>>'
+  status: implemented
+- contract: lab-check-v1.yaml
+  equation: note_complete
+  function: check_note
+  module_path: lab_check::check_note
+  signature: 'pub fn check_note(text: &str) -> Result<(), Vec<String>>'
+  status: implemented
